@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OfflineDashboardGallery Condition="'$(OfflineDashboardGallery)' == '' and '$(LocalDashboardTesting)' != 'true'">true</OfflineDashboardGallery>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' and '$(LocalDashboardTesting)' == 'true'">
+    <DefineConstants>$(DefineConstants);LOCAL_DASHBOARD_TESTING</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(OfflineDashboardGallery)' == 'true'">
+    <DefineConstants>$(DefineConstants);OFFLINE_DASHBOARD_GALLERY</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MapWebViewSdkPath)' == '' and Exists('C:\Program Files\National Instruments\Shared\CEIPCommon\EngagementServer\Microsoft.Web.WebView2.WinForms.dll')">
+    <MapWebViewSdkPath>C:\Program Files\National Instruments\Shared\CEIPCommon\EngagementServer</MapWebViewSdkPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MapWebViewSdkPath)' != '' and Exists('$(MapWebViewSdkPath)\Microsoft.Web.WebView2.WinForms.dll')">
+    <DefineConstants>$(DefineConstants);WEBVIEW2_AVAILABLE</DefineConstants>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MapWebViewSdkPath)' != '' and Exists('$(MapWebViewSdkPath)\Microsoft.Web.WebView2.WinForms.dll')">
+    <Reference Include="Microsoft.Web.WebView2.Core"><HintPath>$(MapWebViewSdkPath)\Microsoft.Web.WebView2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Microsoft.Web.WebView2.WinForms"><HintPath>$(MapWebViewSdkPath)\Microsoft.Web.WebView2.WinForms.dll</HintPath><Private>true</Private></Reference>
+    <None Include="$(MapWebViewSdkPath)\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.2.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+    <EmbeddedResource Include="Schema.sql" />
+    <EmbeddedResource Include="Assets/*.jpg" />
+  </ItemGroup>
+</Project>
+
